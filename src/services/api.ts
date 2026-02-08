@@ -44,21 +44,23 @@ api.interceptors.response.use(
       try {
         // Try to refresh the token
         const refreshToken = localStorage.getItem('refreshToken');
+        const accessToken = localStorage.getItem('accessToken');
 
         if (refreshToken) {
           const response = await axios.post(`${API_BASE_URL}/auth/refresh-token`, {
+            access_token: accessToken,
             refresh_token: refreshToken,
           });
 
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
+          const { access_token: newAccessToken, refresh_token: newRefreshToken } = response.data.data;
 
           // Save new tokens
-          localStorage.setItem('accessToken', accessToken);
+          localStorage.setItem('accessToken', newAccessToken);
           localStorage.setItem('refreshToken', newRefreshToken);
 
           // Retry original request with new token
           if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           }
 
           return api(originalRequest);
@@ -78,107 +80,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-
-// Helper function to handle API errors
-export const handleApiError = (error: unknown): string => {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<{
-      meta?: { success: boolean; status_code: number; timestamp: string };
-      message?: string;
-      error?: string;
-      errors?: Array<{ message: string; detail: string; code: string }>;
-    }>;
-
-    if (axiosError.response?.data) {
-      const data = axiosError.response.data;
-
-      // Handle backend error format with meta, message, and errors array
-      if (data.message) {
-        if (data.errors && data.errors.length > 0) {
-          const firstError = data.errors[0];
-          return `${data.message}${firstError.detail ? `: ${firstError.detail.split('[')[0].trim()}` : ''}`;
-        }
-        return data.message;
-      }
-
-      // Fallback to error field
-      if (data.error) {
-        return data.error;
-      }
-
-      // If errors array exists but no message, use first error's message
-      if (data.errors && data.errors.length > 0) {
-        return data.errors[0].message || 'An error occurred';
-      }
-
-      // Fallback based on status code
-      if (axiosError.response.status === 404) {
-        return 'Resource not found';
-      }
-      if (axiosError.response.status === 401) {
-        return 'Authentication failed. Please check your credentials.';
-      }
-      if (axiosError.response.status === 403) {
-        return 'Access forbidden. You do not have permission.';
-      }
-      if (axiosError.response.status === 500) {
-        return 'Server error. Please try again later.';
-      }
-    }
-
-    // No response from server
-    if (axiosError.request) {
-      return 'No response from server. Please check your connection and ensure the backend is running.';
-    }
-
-    // Request setup error
-    if (axiosError.message) {
-      return axiosError.message;
-    }
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return 'An unexpected error occurred';
-};
-
-// Helper to extract detailed error information for logging
-export const getDetailedErrorInfo = (error: unknown): {
-  message: string;
-  statusCode?: number;
-  errorCode?: string;
-  details?: string;
-  timestamp?: string;
-} => {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<{
-      meta?: { success: boolean; status_code: number; timestamp: string };
-      message?: string;
-      errors?: Array<{ message: string; detail: string; code: string; timestamp: string }>;
-    }>;
-
-    if (axiosError.response?.data) {
-      const data = axiosError.response.data;
-      const firstError = data.errors?.[0];
-
-      return {
-        message: data.message || 'An error occurred',
-        statusCode: data.meta?.status_code || axiosError.response.status,
-        errorCode: firstError?.code,
-        details: firstError?.detail,
-        timestamp: data.meta?.timestamp || firstError?.timestamp,
-      };
-    }
-
-    return {
-      message: axiosError.message || 'Network error',
-      statusCode: axiosError.response?.status,
-    };
-  }
-
-  return {
-    message: error instanceof Error ? error.message : 'Unknown error',
-  };
-};

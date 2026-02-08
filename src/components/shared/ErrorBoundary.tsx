@@ -33,9 +33,6 @@ export class ErrorBoundary extends Component<Props, State> {
       error,
       errorInfo,
     });
-
-    // You can also log the error to an error reporting service here
-    // logErrorToService(error, errorInfo);
   }
 
   handleReset = () => {
@@ -53,9 +50,9 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-          <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-            <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 dark:bg-red-900 rounded-full mb-4">
+        <div className="min-h-screen flex items-center justify-center bg-neutral-50 dark:bg-neutral-950 px-4">
+          <div className="max-w-md w-full bg-white dark:bg-neutral-900 rounded-2xl shadow-xl shadow-neutral-900/5 p-8 border border-neutral-200/60 dark:border-neutral-800">
+            <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 dark:bg-red-900/30 rounded-2xl mb-4">
               <svg
                 className="w-6 h-6 text-red-600 dark:text-red-400"
                 fill="none"
@@ -71,17 +68,17 @@ export class ErrorBoundary extends Component<Props, State> {
               </svg>
             </div>
 
-            <h2 className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100 mb-2">
+            <h2 className="text-2xl font-bold text-center text-neutral-900 dark:text-neutral-100 mb-2">
               Oops! Something went wrong
             </h2>
 
-            <p className="text-center text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-center text-neutral-600 dark:text-neutral-400 mb-6 text-sm">
               We're sorry, but something unexpected happened. Please try refreshing the page or contact support if the problem persists.
             </p>
 
             {import.meta.env.DEV && this.state.error && (
-              <details className="mb-6 p-4 bg-gray-50 dark:bg-gray-900 rounded border border-gray-200 dark:border-gray-700">
-                <summary className="cursor-pointer font-semibold text-sm text-gray-700 dark:text-gray-300 mb-2">
+              <details className="mb-6 p-4 bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700">
+                <summary className="cursor-pointer font-semibold text-sm text-neutral-700 dark:text-neutral-300 mb-2">
                   Error Details (Development Only)
                 </summary>
                 <pre className="text-xs text-red-600 dark:text-red-400 overflow-auto">

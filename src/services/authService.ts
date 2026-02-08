@@ -64,11 +64,13 @@ export const authService = {
   },
 
   // Refresh token
-  async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
-    const response = await api.post<{ accessToken: string; refreshToken: string }>('/auth/refresh-token', {
-      refresh_token: refreshToken,
+  async refreshToken(refreshTokenValue: string): Promise<{ access_token: string; refresh_token: string }> {
+    const accessToken = localStorage.getItem('accessToken');
+    const response = await api.post<ApiResponse<{ access_token: string; refresh_token: string }>>('/auth/refresh-token', {
+      access_token: accessToken,
+      refresh_token: refreshTokenValue,
     });
-    return response.data;
+    return response.data.data!;
   },
 
   // Google OAuth

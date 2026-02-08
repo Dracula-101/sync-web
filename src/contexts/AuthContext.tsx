@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { User, AuthResponse, LoginCredentials, SignupCredentials } from '../types';
-import { authService, handleApiError } from '../services';
+import { authService } from '../services';
+import { logError, getUserMessage } from '../utils/errorHandler';
 
 interface AuthContextType {
   user: User | null;
@@ -37,8 +38,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           try {
             const parsedUser = JSON.parse(storedUser);
             setUser(parsedUser);
-          } catch (parseError) {
-            console.error('Failed to parse stored user:', parseError);
+          } catch (parseErr) {
+            console.error('Failed to parse stored user:', {
+              error: parseErr,
+              timestamp: new Date().toISOString(),
+            });
             // Clear corrupted data
             localStorage.removeItem('user');
             localStorage.removeItem('accessToken');
@@ -47,7 +51,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           }
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
+        console.error('Auth initialization error:', {
+          error,
+          timestamp: new Date().toISOString(),
+        });
         setError('Failed to initialize authentication');
       } finally {
         setLoading(false);
@@ -59,8 +66,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const saveAuth = (authData: AuthResponse) => {
     try {
-      localStorage.setItem('accessToken', authData.accessToken);
-      localStorage.setItem('refreshToken', authData.refreshToken);
+      localStorage.setItem('accessToken', authData.access_token);
+      localStorage.setItem('refreshToken', authData.refresh_token);
       localStorage.setItem('user', JSON.stringify(authData.user));
       setUser(authData.user);
       setError(null);
@@ -76,7 +83,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const authData = await authService.login(credentials);
       saveAuth(authData);
     } catch (error) {
-      const errorMessage = handleApiError(error);
+      const errorMessage = getUserMessage(error);
+      logError('Login', error, { email: credentials.email });
       setError(errorMessage);
       throw error;
     }
@@ -88,7 +96,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const authData = await authService.signup(credentials);
       saveAuth(authData);
     } catch (error) {
-      const errorMessage = handleApiError(error);
+      const errorMessage = getUserMessage(error);
+      logError('Signup', error, { email: credentials.email, username: credentials.username });
       setError(errorMessage);
       throw error;
     }
@@ -99,7 +108,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setError(null);
       await authService.logout();
     } catch (error) {
-      console.error('Logout error:', error);
+      logError('Logout', error);
       // Continue with local logout even if API call fails
     } finally {
       localStorage.removeItem('accessToken');
@@ -115,7 +124,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const authData = await authService.googleAuth(token);
       saveAuth(authData);
     } catch (error) {
-      const errorMessage = handleApiError(error);
+      const errorMessage = getUserMessage(error);
+      logError('Google Login', error);
       setError(errorMessage);
       throw error;
     }

@@ -1,9 +1,9 @@
 import api from './api';
-import type { ApiResponse, Post, CreatePostData, UpdatePostData } from '../types';
+import type { ApiResponse, Post, PostListResponse, CreatePostData, CreatePostResponse, UpdatePostData } from '../types';
 
 export const postService = {
   // Create post
-  async createPost(data: CreatePostData): Promise<Post> {
+  async createPost(data: CreatePostData): Promise<CreatePostResponse> {
     const formData = new FormData();
     formData.append('title', data.title);
     formData.append('content', data.content);
@@ -28,7 +28,7 @@ export const postService = {
       });
     }
 
-    const response = await api.post<ApiResponse<Post>>('/post/create', formData, {
+    const response = await api.post<ApiResponse<CreatePostResponse>>('/post/create', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -55,9 +55,8 @@ export const postService = {
   },
 
   // Like post
-  async likePost(postId: string): Promise<{ synergy: number }> {
-    const response = await api.post<ApiResponse<{ synergy: number }>>(`/post/like/${postId}`);
-    return response.data.data!;
+  async likePost(postId: string): Promise<void> {
+    await api.post(`/post/like/${postId}`);
   },
 
   // Dislike post
@@ -77,41 +76,49 @@ export const postService = {
 
   // Get feed posts
   async getFeedPosts(page = 1, limit = 20): Promise<Post[]> {
-    const response = await api.get<ApiResponse<Post[]>>('/post/feed', {
+    const response = await api.get<ApiResponse<PostListResponse>>('/post/feed', {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data?.posts ?? [];
   },
 
   // Get trending posts
   async getTrendingPosts(page = 1, limit = 20): Promise<Post[]> {
-    const response = await api.get<ApiResponse<Post[]>>('/post/trending', {
+    const response = await api.get<ApiResponse<PostListResponse>>('/post/trending', {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data?.posts ?? [];
   },
 
   // Get popular posts
   async getPopularPosts(page = 1, limit = 20): Promise<Post[]> {
-    const response = await api.get<ApiResponse<Post[]>>('/post/popular', {
+    const response = await api.get<ApiResponse<PostListResponse>>('/post/popular', {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data?.posts ?? [];
   },
 
   // Get saved posts
   async getSavedPosts(page = 1, limit = 20): Promise<Post[]> {
-    const response = await api.get<ApiResponse<Post[]>>('/post/saved', {
+    const response = await api.get<ApiResponse<PostListResponse>>('/post/saved', {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data?.posts ?? [];
+  },
+
+  // Get user posts
+  async getUserPosts(userId: string, page = 1, limit = 20): Promise<Post[]> {
+    const response = await api.get<ApiResponse<PostListResponse>>(`/post/user/${userId}`, {
+      params: { page, limit },
+    });
+    return response.data.data?.posts ?? [];
   },
 
   // Get community posts
   async getCommunityPosts(communityId: string, page = 1, limit = 20): Promise<Post[]> {
-    const response = await api.get<ApiResponse<Post[]>>(`/post/get/community/${communityId}`, {
+    const response = await api.get<ApiResponse<PostListResponse>>(`/post/get/community/${communityId}`, {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data?.posts ?? [];
   },
 };

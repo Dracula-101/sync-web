@@ -28,25 +28,41 @@ export interface UserPreferences {
 }
 
 export interface User {
-  userId: string;
+  // Backend returns "id" from GET /user/me, "userId" from auth responses
+  id?: string;
+  userId?: string;
   username: string;
   email: string;
   bio?: string;
   status: 'active' | 'inactive' | 'suspended';
-  verifiedEmail: boolean;
+  verifiedEmail?: boolean;
   avatar?: {
     profile?: MediaAsset;
     background?: MediaAsset;
-  };
-  synergy: {
+  } | string;
+  background?: string;
+  synergy?: {
     posts: number;
     comments: number;
     total: number;
   };
-  preferences: UserPreferences;
-  createdAt: string;
-  updatedAt: string;
-  lastSeen: string;
+  preferences?: UserPreferences;
+  joinedWavelengths?: string[];
+  moderatorOf?: string[];
+  follows?: string[] | number;
+  followers?: string[] | number;
+  providers?: string[];
+  isFollowed?: boolean;
+  isFollowing?: boolean;
+  isBlocked?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  lastSeen?: string;
+}
+
+// Helper to get user ID consistently
+export function getUserId(user: User): string {
+  return user.id || user.userId || '';
 }
 
 export interface UpdateUserData {

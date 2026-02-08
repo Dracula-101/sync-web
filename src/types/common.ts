@@ -1,13 +1,20 @@
+// Backend response envelope
+export interface ApiMeta {
+  success: boolean;
+  status_code: number;
+  timestamp: string;
+}
+
 // Common API Response Types
 export interface ApiResponse<T = unknown> {
-  message?: string;
+  meta: ApiMeta;
+  message: string;
   data?: T;
-  error?: string;
-  code?: string;
-  details?: Record<string, unknown>;
 }
 
 export interface PaginatedResponse<T> {
+  meta: ApiMeta;
+  message: string;
   data: T[];
   pagination: {
     page: number;

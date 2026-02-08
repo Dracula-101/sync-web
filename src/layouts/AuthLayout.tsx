@@ -10,26 +10,26 @@ export function AuthLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Simple Header for Auth Pages */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-xl">S</span>
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
+      {/* Header */}
+      <header className="bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl border-b border-neutral-200/60 dark:border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-md shadow-brand-500/20">
+              <span className="text-white font-bold text-lg">S</span>
             </div>
-            <span className="text-2xl font-bold text-gray-900 dark:text-white">Sync</span>
+            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight">sync</span>
           </Link>
 
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             aria-label="Toggle theme"
           >
             {actualTheme === 'dark' ? (
-              <SunIcon className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+              <SunIcon className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
             ) : (
-              <MoonIcon className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+              <MoonIcon className="w-5 h-5 text-neutral-500" />
             )}
           </button>
         </div>
@@ -39,11 +39,6 @@ export function AuthLayout() {
       <main>
         <Outlet />
       </main>
-
-      {/* Footer */}
-      <footer className="mt-auto py-6 text-center text-sm text-gray-600 dark:text-gray-400">
-        <p>&copy; {new Date().getFullYear()} Sync. All rights reserved.</p>
-      </footer>
     </div>
   );
 }

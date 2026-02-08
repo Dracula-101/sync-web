@@ -3,21 +3,18 @@ import type { ApiResponse, Comment, CreateCommentData, CreateReplyData, UpdateCo
 
 export const commentService = {
   // Create comment
-  async createComment(data: CreateCommentData): Promise<Comment> {
-    const response = await api.post<ApiResponse<Comment>>('/comment/post/create', data);
-    return response.data.data!;
+  async createComment(data: CreateCommentData): Promise<void> {
+    await api.post('/comment/post/create', data);
   },
 
   // Create reply
-  async createReply(data: CreateReplyData): Promise<Comment> {
-    const response = await api.post<ApiResponse<Comment>>('/comment/post/reply/create', data);
-    return response.data.data!;
+  async createReply(data: CreateReplyData): Promise<void> {
+    await api.post('/comment/post/reply/create', data);
   },
 
   // Update comment
-  async updateComment(commentId: string, data: UpdateCommentData): Promise<Comment> {
-    const response = await api.put<ApiResponse<Comment>>(`/comment/post/${commentId}`, data);
-    return response.data.data!;
+  async updateComment(commentId: string, data: UpdateCommentData): Promise<void> {
+    await api.put(`/comment/post/${commentId}`, data);
   },
 
   // Delete comment
@@ -30,7 +27,7 @@ export const commentService = {
     const response = await api.get<ApiResponse<Comment[]>>(`/comment/post/${postId}`, {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data ?? [];
   },
 
   // Get replies for comment
@@ -38,7 +35,7 @@ export const commentService = {
     const response = await api.get<ApiResponse<Comment[]>>(`/comment/post/${postId}/reply/${commentId}`, {
       params: { page, limit },
     });
-    return response.data.data!;
+    return response.data.data ?? [];
   },
 
   // Like comment
@@ -49,5 +46,21 @@ export const commentService = {
   // Dislike comment
   async dislikeComment(commentId: string): Promise<void> {
     await api.post(`/comment/dislike/${commentId}`);
+  },
+
+  // Get my comments
+  async getMyComments(page = 1, limit = 20): Promise<Comment[]> {
+    const response = await api.get<ApiResponse<Comment[]>>('/comment/user', {
+      params: { page, limit },
+    });
+    return response.data.data ?? [];
+  },
+
+  // Get user comments
+  async getUserComments(userId: string, page = 1, limit = 20): Promise<Comment[]> {
+    const response = await api.get<ApiResponse<Comment[]>>(`/comment/user/${userId}`, {
+      params: { page, limit },
+    });
+    return response.data.data ?? [];
   },
 };

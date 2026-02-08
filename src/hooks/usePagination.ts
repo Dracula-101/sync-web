@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { logError } from '../utils/errorHandler';
 
 interface UsePaginationOptions<T> {
   fetchFn: (page: number, limit: number) => Promise<T[]>;
@@ -29,6 +30,7 @@ export function usePagination<T>({ fetchFn, limit = 20, initialPage = 1 }: UsePa
       setData((prev) => [...prev, ...newData]);
       setPage((prev) => prev + 1);
     } catch (err) {
+      logError('Pagination', err, { page, limit });
       setError(err as Error);
     } finally {
       setLoading(false);

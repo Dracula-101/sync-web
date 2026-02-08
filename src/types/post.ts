@@ -1,17 +1,26 @@
-import type { MediaAsset } from './common';
 import type { User } from './user';
-import type { Community } from './community';
+import type { CommunityEmbed } from './community';
 
 export type PostType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'LINK';
-export type PostStatus = 'published' | 'draft' | 'removed';
+export type PostStatus = 'active' | 'draft' | 'removed';
+
+export interface PostMedia {
+  id: string;
+  type?: string;
+  url: string;
+  width?: number;
+  height?: number;
+  fileSize?: number;
+  createdAt?: string;
+}
 
 export interface Post {
-  postId: string;
-  communityId: string;
-  authorId: string;
+  id: string;
+  communityId?: string;
+  authorId?: string;
   type: PostType;
   title: string;
-  content: string;
+  content?: string;
   status: PostStatus;
   synergy: number;
   viewCount: number;
@@ -22,14 +31,28 @@ export interface Post {
   isSpoiler: boolean;
   isStickied: boolean;
   isLocked: boolean;
+  isArchived?: boolean;
   createdAt: string;
-  updatedAt: string;
-  media?: MediaAsset[];
-  tags?: string[];
+  updatedAt?: string;
+  lastActivityAt?: string;
+  media?: PostMedia[];
+  tags?: string[] | null;
   author?: User;
-  community?: Community;
-  userVote?: 'like' | 'dislike' | null;
+  community?: CommunityEmbed;
+  isLiked?: boolean;
+  isDisliked?: boolean;
   isSaved?: boolean;
+}
+
+// Response shape for paginated post list endpoints
+export interface PostListResponse {
+  posts: Post[];
+  Page?: number;
+  Limit?: number;
+  page?: number;
+  limit?: number;
+  total?: number;
+  total_page?: number;
 }
 
 export interface CreatePostData {
@@ -41,6 +64,10 @@ export interface CreatePostData {
   isNSFW?: boolean;
   isSpoiler?: boolean;
   media?: File[];
+}
+
+export interface CreatePostResponse {
+  postId: string;
 }
 
 export interface UpdatePostData {

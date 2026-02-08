@@ -4,4 +4,4 @@ export { userService } from './userService';
 export { postService } from './postService';
 export { commentService } from './commentService';
 export { communityService } from './communityService';
-export { default as api, handleApiError, getDetailedErrorInfo } from './api';
+export { default as api } from './api';

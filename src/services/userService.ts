@@ -50,11 +50,9 @@ export const userService = {
 
   // Change password
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    await api.get('/user/me/password', {
-      params: {
-        current_password: currentPassword,
-        new_password: newPassword,
-      },
+    await api.put('/user/me/password', {
+      current_password: currentPassword,
+      new_password: newPassword,
     });
   },
 

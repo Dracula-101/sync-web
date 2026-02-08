@@ -17,32 +17,32 @@ export function Toast({ toast, onRemove }: ToastProps) {
   }, [toast.id, onRemove]);
 
   const icons = {
-    success: <CheckCircleIcon className="w-5 h-5 text-green-500" />,
+    success: <CheckCircleIcon className="w-5 h-5 text-emerald-500" />,
     error: <ExclamationCircleIcon className="w-5 h-5 text-red-500" />,
-    warning: <ExclamationTriangleIcon className="w-5 h-5 text-yellow-500" />,
-    info: <InformationCircleIcon className="w-5 h-5 text-blue-500" />,
+    warning: <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />,
+    info: <InformationCircleIcon className="w-5 h-5 text-brand-500" />,
   };
 
   const bgColors = {
-    success: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
-    error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
-    warning: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
-    info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
+    success: 'bg-white dark:bg-neutral-900 border-emerald-200 dark:border-emerald-800/50',
+    error: 'bg-white dark:bg-neutral-900 border-red-200 dark:border-red-800/50',
+    warning: 'bg-white dark:bg-neutral-900 border-amber-200 dark:border-amber-800/50',
+    info: 'bg-white dark:bg-neutral-900 border-brand-200 dark:border-brand-800/50',
   };
 
   return (
     <div
-      className={`max-w-sm w-full border rounded-lg shadow-lg p-4 pointer-events-auto ${bgColors[toast.type]} animate-slide-in`}
+      className={`max-w-sm w-full border rounded-2xl shadow-lg shadow-neutral-900/5 dark:shadow-neutral-900/30 p-4 pointer-events-auto ${bgColors[toast.type]} animate-slide-in`}
       role="alert"
     >
       <div className="flex items-start">
         <div className="flex-shrink-0">{icons[toast.type]}</div>
         <div className="ml-3 flex-1">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{toast.message}</p>
+          <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{toast.message}</p>
         </div>
         <button
           onClick={() => onRemove(toast.id)}
-          className="ml-4 flex-shrink-0 inline-flex text-gray-400 hover:text-gray-500 focus:outline-none"
+          className="ml-4 flex-shrink-0 inline-flex text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors focus:outline-none"
         >
           <XMarkIcon className="w-5 h-5" />
         </button>
